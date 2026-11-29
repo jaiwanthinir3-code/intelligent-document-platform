@@ -208,6 +208,10 @@ async function fetchDocuments(user) {
         .single();
 
       if (documentError) {
+        console.log("Selected Document ID:", selectedDocument);
+console.log("Supabase Document Data:", documentData);
+console.log("Document Text:", documentData?.document_text);
+console.log("Supabase Query Error:", documentError);
         throw new Error(
           "Could not load the selected document."
         );
