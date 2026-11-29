@@ -215,7 +215,7 @@ async function fetchDocuments(user) {
 
       // 2. Send question to FastAPI
       const response = await fetch(
-        "http://127.0.0.1:8000/chat",
+"https://intelligent-document-platform.onrender.com/chat",
         {
           method: "POST",
           headers: {
