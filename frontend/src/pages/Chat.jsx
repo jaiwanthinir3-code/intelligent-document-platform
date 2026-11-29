@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import MainLayout from "../layout/MainLayout";
 import { supabase } from "../lib/supabase";
-import { getAuth } from "firebase/auth";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
 
 export default function Chat() {
   const [documents, setDocuments] = useState([]);
@@ -14,8 +14,20 @@ export default function Chat() {
 
   // Fetch documents when page loads
   useEffect(() => {
-    fetchDocuments();
-  }, []);
+    const auth = getAuth();
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+        if (user) {
+            console.log("Logged-in user:", user.uid);
+            fetchDocuments(user);
+        } else {
+            console.log("No user logged in.");
+            setDocuments([]);
+        }
+    });
+
+    return () => unsubscribe();
+}, []);
 
   // Auto-scroll to latest message
   useEffect(() => {
@@ -25,29 +37,27 @@ export default function Chat() {
   }, [messages, loading]);
 
   // Fetch only current user's documents
-  async function fetchDocuments() {
-    const auth = getAuth();
-    const user = auth.currentUser;
+async function fetchDocuments(user) {
 
     if (!user) {
-      console.error("No logged-in user.");
-      setDocuments([]);
-      return;
+        console.error("No logged-in user.");
+        setDocuments([]);
+        return;
     }
 
     const { data, error } = await supabase
-      .from("documents")
-      .select("id, filename")
-      .eq("uploaded_by", user.uid)
-      .order("uploaded_at", { ascending: false });
+        .from("documents")
+        .select("id, filename")
+        .eq("uploaded_by", user.uid)
+        .order("uploaded_at", { ascending: false });
 
     if (error) {
-      console.error("Error fetching documents:", error);
-      return;
+        console.error("Error fetching documents:", error);
+        return;
     }
 
     setDocuments(data || []);
-  }
+}
 
   // Load chat history for selected document and current user
  async function loadChatHistory(documentId) {

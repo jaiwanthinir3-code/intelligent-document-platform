@@ -4,7 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import shutil
 import os
-import fitz
+#import fitz
+import pymupdf
 from fastapi import Header, HTTPException
 from firebase_admin import auth
 import firebase_config
@@ -40,7 +41,10 @@ document_text = ""
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -74,7 +78,7 @@ async def summarize(file: UploadFile = File(...)):
         print("✅ PDF text extracted")
 
         # Document statistics
-        pdf = fitz.open(filepath)
+        pdf = pymupdf.open(filepath)
         pages = len(pdf)
         pdf.close()
 
